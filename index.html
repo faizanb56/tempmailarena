@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temp Mail Arena - Professional Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --neon-blue: #00d2ff;
+            --bg-dark: #050505;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Side Glowing Lines from TicTac Arena Theme */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue), 0 0 30px var(--neon-blue);
+            z-index: 100;
+        }
+        body::before { left: 0; }
+        body::after { right: 0; }
+
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 210, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        .loader-bar {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            background-size: 200% 100%;
+            animation: loading 2s infinite linear;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .mail-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 0px solid var(--neon-blue);
+        }
+        .mail-item:hover {
+            background: rgba(0, 210, 255, 0.05);
+            border-left-width: 4px;
+            transform: translateX(5px);
+        }
+
+        .custom-btn {
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .custom-btn:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 210, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+        }
+        .custom-btn:active { transform: scale(0.95); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 10px; }
+    </style>
+</head>
+<body class="flex flex-col items-center py-10 px-6">
+
+    <!-- App Header -->
+    <header class="w-full max-w-4xl text-center mb-10">
+        <h1 class="text-5xl font-black italic tracking-tighter glow-text mb-2">
+            TEMP MAIL <span class="text-sky-400">ARENA</span>
+        </h1>
+        <p class="text-gray-500 text-xs uppercase tracking-[0.4em]">Elite Privacy Infrastructure</p>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Controls & Stats -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Address Generator -->
+            <div class="glass-panel p-6 rounded-3xl">
+                <label class="text-[10px] font-bold text-sky-500 uppercase mb-3 block tracking-widest">Active Email Address</label>
+                <div class="relative mb-4">
+                    <input type="text" id="email-display" readonly 
+                        class="w-full bg-black border border-zinc-800 p-4 rounded-2xl text-lg font-bold text-white pr-12 outline-none focus:border-sky-500 transition-all"
+                        value="Loading Arena...">
+                    <button id="copy-email-btn" class="absolute right-3 top-3.5 text-zinc-500 hover:text-sky-400 p-1">
+                        <i class="fas fa-copy text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="change-btn" class="custom-btn bg-zinc-900 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                        <i class="fas fa-sync-alt"></i> CHANGE
+                    </button>
+                    <button id="custom-trigger" class="custom-btn bg-zinc-900 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                        <i class="fas fa-plus"></i> CREATE OWN
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats & Status -->
+            <div class="glass-panel p-6 rounded-3xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xs font-bold text-gray-400 uppercase">Arena Stats</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span class="text-[10px] text-green-500 font-bold uppercase">Live</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-black/40 p-3 rounded-xl border border-zinc-900">
+                        <p class="text-[10px] text-zinc-600 uppercase">Messages</p>
+                        <p id="stat-count" class="text-2xl font-bold">0</p>
+                    </div>
+                    <div class="bg-black/40 p-3 rounded-xl border border-zinc-900">
+                        <p class="text-[10px] text-zinc-600 uppercase">Domains</p>
+                        <p id="stat-domain" class="text-2xl font-bold italic">...</p>
+                    </div>
+                </div>
+                <div class="mt-4 loader-bar rounded-full opacity-30"></div>
+            </div>
+
+            <!-- Create Own Panel (Hidden by default) -->
+            <div id="custom-panel" class="hidden glass-panel p-6 rounded-3xl border-sky-500/50">
+                <h3 class="text-sm font-bold mb-4">Create Custom Address</h3>
+                <div class="flex flex-col gap-3">
+                    <input type="text" id="custom-user" placeholder="Username" class="bg-black border border-zinc-800 p-3 rounded-xl text-sm outline-none focus:border-sky-500">
+                    <select id="custom-domain" class="bg-black border border-zinc-800 p-3 rounded-xl text-sm outline-none"></select>
+                    <button id="create-btn" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm">SET ADDRESS</button>
+                    <button id="cancel-custom" class="text-xs text-zinc-500 hover:text-white mt-1">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Inbox -->
+        <div class="lg:col-span-7 flex flex-col">
+            <div class="glass-panel rounded-3xl flex flex-col h-full min-h-[500px]">
+                <div class="p-6 border-b border-zinc-900 flex justify-between items-center">
+                    <h2 class="text-xl font-bold italic tracking-tight flex items-center gap-3">
+                        <i class="fas fa-inbox text-sky-400"></i> INBOX
+                    </h2>
+                    <button id="refresh-btn" class="text-xs font-bold text-zinc-500 hover:text-sky-400 flex items-center gap-2">
+                        REFRESH <i class="fas fa-redo-alt"></i>
+                    </button>
+                </div>
+
+                <div id="inbox-scroll" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <!-- Empty State -->
+                    <div id="empty-state" class="flex flex-col items-center justify-center h-full text-zinc-700 py-20">
+                        <i class="fas fa-envelope-open text-5xl mb-4 opacity-20"></i>
+                        <p class="text-sm font-medium">Inbox khali hai... Naye mails ka intezar hai.</p>
+                    </div>
+                    <!-- Email Items -->
+                    <div id="email-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Message Modal -->
+    <div id="msg-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md hidden z-[200] flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-3xl rounded-[2rem] overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-8 border-b border-zinc-900 flex justify-between items-start">
+                <div>
+                    <h3 id="modal-subject" class="text-2xl font-bold text-sky-400 mb-2"></h3>
+                    <div class="flex flex-col gap-1">
+                        <p id="modal-from" class="text-zinc-400 text-sm font-medium"></p>
+                        <p id="modal-date" class="text-zinc-600 text-[10px] font-mono uppercase"></p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="copy-body-btn" class="w-10 h-10 rounded-full bg-zinc-900 flex items-center justify-center text-zinc-400 hover:text-sky-400 border border-zinc-800 transition">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                    <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-zinc-900 flex items-center justify-center text-zinc-400 hover:text-red-400 border border-zinc-800 transition">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="modal-body" class="flex-1 p-8 overflow-y-auto text-zinc-300 leading-relaxed text-sm bg-black/20">
+                <!-- Content -->
+            </div>
+            <div class="p-4 bg-zinc-900/50 text-center">
+                <p class="text-[9px] text-zinc-600 font-bold uppercase tracking-[0.3em]">Protected by Arena Security</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notif" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-sky-500 text-black px-6 py-2 rounded-full text-xs font-black tracking-widest uppercase shadow-xl shadow-sky-500/20 transform translate-y-20 transition-all duration-300 z-[300]">
+        Copied to Clipboard!
+    </div>
+
+    <script>
+        const API_URL = 'https://api.mail.tm';
+        let account = null;
+        let token = null;
+        let domains = [];
+        let currentEmail = '';
+
+        // UI Elements
+        const emailDisplay = document.getElementById('email-display');
+        const emailList = document.getElementById('email-list');
+        const emptyState = document.getElementById('empty-state');
+        const statCount = document.getElementById('stat-count');
+        const statDomain = document.getElementById('stat-domain');
+        const customPanel = document.getElementById('custom-panel');
+        const customDomainSelect = document.getElementById('custom-domain');
+
+        async function initArena() {
+            try {
+                // Fetch Domains
+                const dRes = await fetch(`${API_URL}/domains`);
+                const dData = await dRes.json();
+                domains = dData['hydra:member'];
+                statDomain.innerText = domains[0].domain.split('.')[0].toUpperCase();
+                
+                // Populate custom domains
+                customDomainSelect.innerHTML = domains.map(d => `<option value="${d.domain}">${d.domain}</option>`).join('');
+
+                await createRandomAccount();
+            } catch (e) {
+                notify("Arena Connection Error!");
+            }
+        }
+
+        async function createRandomAccount() {
+            const id = Math.random().toString(36).substring(2, 10);
+            const domain = domains[0].domain;
+            const address = `${id}@${domain}`;
+            const password = 'pass-' + Math.random().toString(36).substring(2, 8);
+            await registerAccount(address, password);
+        }
+
+        async function registerAccount(address, password) {
+            emailDisplay.value = "Registering...";
+            try {
+                // 1. Create Account
+                const reg = await fetch(`${API_URL}/accounts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, password })
+                });
+                
+                if (!reg.ok) throw new Error("Unavailable");
+
+                // 2. Get Token
+                const tokRes = await fetch(`${API_URL}/token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, password })
+                });
+                const tokData = await tokRes.json();
+                token = tokData.token;
+                currentEmail = address;
+                
+                emailDisplay.value = address;
+                notify("New Arena Ready");
+                checkInbox();
+            } catch (e) {
+                emailDisplay.value = "Address Taken / Error";
+                notify("Failed to create!");
+            }
+        }
+
+        async function checkInbox() {
+            if (!token) return;
+            try {
+                const res = await fetch(`${API_URL}/messages`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const messages = data['hydra:member'];
+                
+                statCount.innerText = messages.length;
+
+                if (messages.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    emailList.innerHTML = '';
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                emailList.innerHTML = '';
+                
+                messages.forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = "mail-item glass-panel p-5 rounded-2xl cursor-pointer bg-zinc-900/40";
+                    div.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold text-sky-400 uppercase tracking-tighter">${msg.from.address}</span>
+                            <span class="text-[9px] text-zinc-600 font-mono">${new Date(msg.createdAt).toLocaleTimeString()}</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mb-1 truncate">${msg.subject || '(No Subject)'}</h4>
+                        <p class="text-xs text-zinc-500 truncate">${msg.intro || ''}</p>
+                    `;
+                    div.onclick = () => openMail(msg.id);
+                    emailList.appendChild(div);
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function openMail(id) {
+            try {
+                const res = await fetch(`${API_URL}/messages/${id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                document.getElementById('modal-subject').innerText = data.subject || 'No Subject';
+                document.getElementById('modal-from').innerText = `Source: ${data.from.address}`;
+                document.getElementById('modal-date').innerText = `Received: ${new Date(data.createdAt).toLocaleString()}`;
+                
+                const bodyEl = document.getElementById('modal-body');
+                bodyEl.innerHTML = data.html ? data.html[0] : data.text;
+                
+                // Fix internal links
+                const links = bodyEl.getElementsByTagName('a');
+                for (let l of links) l.target = "_blank";
+
+                document.getElementById('msg-modal').classList.remove('hidden');
+
+                // Copy Body setup
+                document.getElementById('copy-body-btn').onclick = () => {
+                    const text = bodyEl.innerText;
+                    navigator.clipboard.writeText(text);
+                    notify("Message Copied!");
+                };
+            } catch (e) { notify("Load Error"); }
+        }
+
+        function closeModal() { document.getElementById('msg-modal').classList.add('hidden'); }
+
+        function notify(text) {
+            const el = document.getElementById('notif');
+            el.innerText = text;
+            el.classList.remove('translate-y-20');
+            setTimeout(() => el.classList.add('translate-y-20'), 2500);
+        }
+
+        // Event Listeners
+        document.getElementById('copy-email-btn').onclick = () => {
+            navigator.clipboard.writeText(currentEmail);
+            notify("Email Copied!");
+        };
+
+        document.getElementById('change-btn').onclick = createRandomAccount;
+
+        document.getElementById('custom-trigger').onclick = () => {
+            customPanel.classList.toggle('hidden');
+        };
+
+        document.getElementById('create-btn').onclick = () => {
+            const user = document.getElementById('custom-user').value.trim().toLowerCase();
+            const domain = customDomainSelect.value;
+            if(!user) return notify("Enter Username");
+            const address = `${user}@${domain}`;
+            const password = 'custom-pass-123';
+            registerAccount(address, password);
+            customPanel.classList.add('hidden');
+        };
+
+        document.getElementById('cancel-custom').onclick = () => customPanel.classList.add('hidden');
+        document.getElementById('refresh-btn').onclick = checkInbox;
+
+        // Auto Refresh
+        setInterval(checkInbox, 6000);
+
+        // Start
+        initArena();
+    </script>
+</body>
+</html>
+
